@@ -1,9 +1,7 @@
 package service
 
 import (
-	"errors"
 	"log"
-	"net"
 	"vpc-server/model"
 	"vpc-server/repository"
 
@@ -30,7 +28,7 @@ var (
 
 // GetNetworkService 获取NetworkService实例（延迟初始化）
 func init() {
-	repo := repository.GetNetworkRepository()
+	repo := repository.NetworkRepoInstance
 	if repo != nil {
 		NetworkServiceInstance = &networkService{repo: repo}
 		log.Println("NetworkService初始化完成")
@@ -41,10 +39,6 @@ func init() {
 
 // CreateNetwork 创建网络
 func (s *networkService) CreateNetwork(req model.CreateNetworkRequest) (*model.Network, error) {
-	_, _, err := net.ParseCIDR(req.CIDR)
-	if err != nil {
-		return nil, errors.New("无效的CIDR格式")
-	}
 	vni, err := VniServiceInstance.AllocateVNI()
 	if err != nil {
 		return nil, err
@@ -52,7 +46,6 @@ func (s *networkService) CreateNetwork(req model.CreateNetworkRequest) (*model.N
 	network := &model.Network{
 		Name:        req.Name,
 		Description: req.Description,
-		CIDR:        req.CIDR,
 		ID:          uuid.New().String(),
 		Status:      "ACTIVE",
 		Vni:         vni,
@@ -80,7 +73,6 @@ func (s *networkService) UpdateNetwork(id string, req model.UpdateNetworkRequest
 	network := &model.Network{
 		Name:        req.Name,
 		Description: req.Description,
-		CIDR:        req.CIDR,
 	}
 	return s.repo.UpdateNetwork(id, network)
 }

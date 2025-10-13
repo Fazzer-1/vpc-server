@@ -35,7 +35,7 @@ var VniServiceInstance VNIService
 
 // init 初始化VNIService
 func init() {
-	repo := repository.GetVNIRepository()
+	repo := repository.VniRepoInstance
 	if repo != nil {
 		vniServiceInstance := &vniService{
 			repo:   repo,

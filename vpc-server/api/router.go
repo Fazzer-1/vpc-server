@@ -2,6 +2,7 @@ package api
 
 import (
 	"log"
+	"path/filepath"
 	"sync"
 	"vpc-server/api/handler"
 	"vpc-server/api/middleware"
@@ -27,18 +28,10 @@ func GetRouter() *gin.Engine {
 		// API路由组
 		v1 := r.Group("/api/v1")
 		{
-			networks := v1.Group("/networks")
-			{
-				h := handler.GetNetworkHandler()
-				if h != nil {
-					networks.POST("", h.CreateNetwork)
-					networks.GET("/:id", h.GetNetwork)
-					networks.GET("", h.ListNetworks)
-					networks.DELETE("/:id", h.DeleteNetwork)
-					log.Println("网络路由注册完成")
-				} else {
-					log.Fatal("NetworkHandler未就绪，无法注册路由")
-				}
+			// 加载资源配置并自动注册路由
+			configPath := filepath.Join("resources.yaml")
+			if err := handler.LoadResources(v1, configPath); err != nil {
+				log.Fatalf("加载资源配置失败: %v", err)
 			}
 		}
 

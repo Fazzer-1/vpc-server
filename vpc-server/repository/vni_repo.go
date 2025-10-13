@@ -30,22 +30,19 @@ type vniRepository struct {
 }
 
 var (
-	vniRepoInstance VNIRepository
+	VniRepoInstance VNIRepository
 	vniOnce         sync.Once
 )
 
 // GetVNIRepository 获取VNIRepository实例（延迟初始化）
-func GetVNIRepository() VNIRepository {
-	vniOnce.Do(func() {
-		dbInstance := db.GetDB()
-		if dbInstance != nil {
-			vniRepoInstance = &vniRepository{db: dbInstance}
-			log.Println("VNIRepository初始化完成")
-		} else {
-			log.Fatal("数据库连接未就绪，无法初始化VNIRepository")
-		}
-	})
-	return vniRepoInstance
+func init() {
+	dbInstance := db.DbInstance
+	if dbInstance != nil {
+		VniRepoInstance = &vniRepository{db: dbInstance}
+		log.Println("VNIRepository初始化完成")
+	} else {
+		log.Fatal("数据库连接未就绪，无法初始化VNIRepository")
+	}
 }
 
 // ListAllocatedVNIs 获取所有已分配的 VNI

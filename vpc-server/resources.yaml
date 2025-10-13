@@ -1,0 +1,46 @@
+resources:
+  - name: "network"                  # 资源名称（唯一标识）
+    model:                           # 模型定义（请求/响应结构体）
+      createRequest: "model.CreateNetworkRequest"  # 创建请求结构体（包路径+类型名）
+      updateRequest: "model.UpdateNetworkRequest"  # 更新请求结构体（包路径+类型名）
+      response: "model.NetworkResponse"           # 响应结构体（包路径+类型名）
+    service: "service.NetworkServiceInstance"     # 服务实例变量名
+    routes:                          # API 路由配置
+      create:
+        path: "/networks"
+        method: "POST"
+      update:
+        path: "/networks/:id"
+        method: "PUT"
+      get:
+        path: "/networks/:id"
+        method: "GET"
+      list:
+        path: "/networks"
+        method: "GET"
+      delete:
+        path: "/networks/:id"
+        method: "DELETE"
+
+  - name: "subnet"                   # 子网资源
+    model:
+      createRequest: "model.CreateSubnetRequest"
+      updateRequest: "model.UpdateSubnetRequest"
+      response: "model.SubnetResponse"
+    service: "service.SubnetServiceInstance"      # 子网服务实例变量名
+    routes:
+      create:
+        path: "/subnets"
+        method: "POST"
+      update:
+        path: "/subnets/:id"
+        method: "PUT"
+      get:
+        path: "/subnets/:id"
+        method: "GET"
+      list:
+        path: "/subnets"
+        method: "GET"
+      delete:
+        path: "/subnets/:id"
+        method: "DELETE"

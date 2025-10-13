@@ -2,7 +2,6 @@ package repository
 
 import (
 	"log"
-	"sync"
 	"vpc-server/db"
 	"vpc-server/model"
 
@@ -24,22 +23,18 @@ type networkRepository struct {
 }
 
 var (
-	networkRepoInstance NetworkRepository
-	repoOnce            sync.Once
+	NetworkRepoInstance NetworkRepository
 )
 
 // GetNetworkRepository 获取NetworkRepository实例（延迟初始化）
-func GetNetworkRepository() NetworkRepository {
-	repoOnce.Do(func() {
-		dbInstance := db.GetDB()
-		if dbInstance != nil {
-			networkRepoInstance = &networkRepository{db: dbInstance}
-			log.Println("NetworkRepository初始化完成")
-		} else {
-			log.Fatal("数据库连接未就绪，无法初始化NetworkRepository")
-		}
-	})
-	return networkRepoInstance
+func init() {
+	dbInstance := db.DbInstance
+	if dbInstance != nil {
+		NetworkRepoInstance = &networkRepository{db: dbInstance}
+		log.Println("NetworkRepository初始化完成")
+	} else {
+		log.Fatal("数据库连接未就绪，无法初始化NetworkRepository")
+	}
 }
 
 // CreateNetwork 创建网络
@@ -49,7 +44,6 @@ func (r *networkRepository) CreateNetwork(network *model.Network) error {
 		ID:          network.ID,
 		Name:        network.Name,
 		Description: network.Description,
-		CIDR:        network.CIDR,
 		Status:      network.Status,
 		VNI:         network.Vni,
 	}
@@ -69,7 +63,6 @@ func (r *networkRepository) GetNetwork(id string) (*model.Network, error) {
 		ID:          dbNetwork.ID,
 		Name:        dbNetwork.Name,
 		Description: dbNetwork.Description,
-		CIDR:        dbNetwork.CIDR,
 		Status:      dbNetwork.Status,
 		Vni:         dbNetwork.VNI,
 	}, nil
@@ -89,7 +82,6 @@ func (r *networkRepository) ListNetworks() ([]model.Network, error) {
 			ID:          dbNetwork.ID,
 			Name:        dbNetwork.Name,
 			Description: dbNetwork.Description,
-			CIDR:        dbNetwork.CIDR,
 			Status:      dbNetwork.Status,
 		}
 	}
@@ -102,7 +94,6 @@ func (r *networkRepository) UpdateNetwork(id string, network *model.Network) err
 	dbNetwork := model.NetworkDB{
 		Name:        network.Name,
 		Description: network.Description,
-		CIDR:        network.CIDR,
 		Status:      network.Status,
 	}
 	return r.db.Model(&model.NetworkDB{}).Where("id = ?", id).Updates(dbNetwork).Error
