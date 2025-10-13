@@ -9,7 +9,7 @@ import (
 )
 
 type SubnetService interface {
-	CreateSubnet(subnet *model.CreateSubnetRequest) error
+	CreateSubnet(subnet *model.CreateSubnetRequest) (*model.Subnet, error)
 	GetSubnet(id string) (*model.Subnet, error)
 	ListSubnets() ([]model.Subnet, error)
 	UpdateSubnet(id string, subnet *model.UpdateSubnetRequest) error
@@ -34,10 +34,10 @@ func init() {
 	}
 }
 
-func (s *subnetService) CreateSubnet(subnet *model.CreateSubnetRequest) error {
+func (s *subnetService) CreateSubnet(subnet *model.CreateSubnetRequest) (*model.Subnet, error) {
 	network, err := NetworkServiceInstance.GetNetwork(subnet.NetworkID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	vni := network.Vni
 	dbSubnet := &model.Subnet{
@@ -48,7 +48,7 @@ func (s *subnetService) CreateSubnet(subnet *model.CreateSubnetRequest) error {
 		NetworkID:   subnet.NetworkID,
 		Vni:         vni,
 	}
-	return s.repo.CreateSubnet(dbSubnet)
+	return dbSubnet, s.repo.CreateSubnet(dbSubnet)
 }
 
 func (s *subnetService) GetSubnet(id string) (*model.Subnet, error) {

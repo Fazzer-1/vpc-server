@@ -25,6 +25,7 @@ func init() {
 		&model.NetworkDB{},
 		&model.AllocatedVNI{},
 		&model.LockedVNI{},
+		&model.Subnet{},
 	); err != nil {
 		log.Fatalf("数据表迁移失败: %v", err)
 	}
