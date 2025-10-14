@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"net"
 	"net/http"
 	"vpc-server/model"
 	"vpc-server/service"
@@ -27,6 +28,10 @@ func (h *SubnetHandler) Create(c *gin.Context) {
 	var req model.CreateSubnetRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "无效的请求参数"})
+		return
+	}
+	if !isValidIPv4CIDR(req.CIDR) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "无效的 IPv4 CIDR"})
 		return
 	}
 
@@ -121,4 +126,22 @@ func (h *SubnetHandler) List(c *gin.Context) {
 		}
 	}
 	h.Success(c, respList)
+}
+
+// 校验 IPv4 CIDR 是否合法
+func isValidIPv4CIDR(cidr string) bool {
+	// 使用 net.ParseCIDR 解析 CIDR
+	ip, ipNet, err := net.ParseCIDR(cidr)
+	if err != nil {
+		return false
+	}
+
+	// 检查 IP 是否为 IPv4 类型
+	if ip.To4() == nil {
+		return false
+	}
+
+	// 检查网络地址是否与 CIDR 中的网络匹配（避免类似 192.168.1.1/24 这样的不规范写法）
+	// 规范的 CIDR 应使用网络地址（如 192.168.1.0/24）
+	return ip.Equal(ipNet.IP)
 }

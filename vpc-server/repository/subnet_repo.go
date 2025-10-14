@@ -14,6 +14,7 @@ type SubnetRepository interface {
 	ListSubnets() ([]model.Subnet, error)
 	UpdateSubnet(id string, subnet *model.Subnet) error
 	DeleteSubnet(id string) error
+	GetSubnetsByNetworkId(networkId string) ([]model.Subnet, error)
 }
 
 type subnetRepository struct {
@@ -95,4 +96,23 @@ func (r *subnetRepository) UpdateSubnet(id string, subnet *model.Subnet) error {
 
 func (r *subnetRepository) DeleteSubnet(id string) error {
 	return r.db.Delete(&model.Subnet{}, "id =?", id).Error
+}
+
+func (r *subnetRepository) GetSubnetsByNetworkId(networkId string) ([]model.Subnet, error) {
+	var dbSubnets []model.Subnet
+	if err := r.db.Find(&dbSubnets, "network_id =?", networkId).Error; err != nil {
+		return nil, err
+	}
+	var subnets []model.Subnet
+	for _, dbSubnet := range dbSubnets {
+		subnets = append(subnets, model.Subnet{
+			ID:          dbSubnet.ID,
+			Name:        dbSubnet.Name,
+			Description: dbSubnet.Description,
+			CIDR:        dbSubnet.CIDR,
+			Vni:         dbSubnet.Vni,
+			NetworkID:   dbSubnet.NetworkID,
+		})
+	}
+	return subnets, nil
 }
